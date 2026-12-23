@@ -176,3 +176,36 @@ dialog small, dialog p { color: var(--muted); line-height: 1.6 }
 @media (max-height: 550px) {
   .timer { min-height: 230px }
 }
+.session { min-width: 0 }
+.sessionControls { display: flex; align-items: center; gap: 6px; color: var(--mint) }
+.sessionControls select {
+  min-width: 0;
+  flex: 1;
+  padding: 6px;
+  background: #181b21;
+  border: none;
+  color: white;
+  font: 600 16px 'Inter Variable';
+  text-overflow: ellipsis;
+}
+form, label { display: grid; gap: 12px }
+form { margin-top: 16px; font-size: 14px }
+input {
+  padding: 12px;
+  font: inherit;
+  border: 1px solid #41454e;
+  border-radius: 8px;
+  background: #101216;
+}
+button.primary { background: var(--mint); color: #101216 }
+button.primary:hover { color: var(--mint) }
+button:disabled:not(.timer) { opacity: .55 }
+[role=alert] { color: #ffa875 }
+[role=status] { color: var(--muted) }
+.workspace > [role=status] { position: fixed; bottom: 8px }
+@media (max-width: 560px) {
+  nav span { display: none }
+  dialog { padding: 16px }
+  .row { flex-wrap: wrap }
+  .penalties button { padding: 7px 9px }
+}
