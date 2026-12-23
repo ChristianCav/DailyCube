@@ -12,21 +12,8 @@ import { Account } from './Account'
 import type { User } from '@supabase/supabase-js'
 import { Pencil, Plus, UserRound } from 'lucide-react'
 
-function format(ms: number) {
-  const minutes = Math.floor(ms / 60000)
-  const seconds = String(Math.floor(ms / 1000) % 60)
-  const fraction = String(Math.floor(ms / 10) % 100).padStart(2, '0')
-  return (minutes ? minutes + ':' + seconds.padStart(2, '0') : seconds) + '.' + fraction
-}
-
-function adjusted(solve: Solve) {
-  return solve.ms + (solve.penalty === '+2' ? 2000 : 0)
-}
-
-function result(solve: Solve) {
-  if (solve.penalty === 'DNF') return 'DNF'
-  return format(adjusted(solve)) + (solve.penalty === '+2' ? '+' : '')
-}
+import { format, result, statistics } from './statistics'
+import { Statistics } from './SessionStats'
 
 function App() {
   const [user, setUser] = useState<User | null | undefined>(auth ? undefined : null)
@@ -45,7 +32,7 @@ function Timer({ user }: { user: User | null }) {
   const [error, setError] = useState(false)
   const [copied, setCopied] = useState(false)
   const [expanded, setExpanded] = useState(false)
-  const [panel, setPanel] = useState<'History' | 'Account' | 'New session' | 'Rename session' | null>(null)
+  const [panel, setPanel] = useState<'Statistics' | 'History' | 'Account' | 'New session' | 'Rename session' | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   function open(name: NonNullable<typeof panel>) {
     setPanel(name)
@@ -73,13 +60,7 @@ function Timer({ user }: { user: User | null }) {
   })
   const idle = phase === 'idle'
   const display = idle && last ? result(last) : format(phase === 'running' ? elapsed : 0)
-  const { best, mean } = useMemo(() => {
-    const valid = solves.filter(s => s.penalty !== 'DNF').map(adjusted)
-    return {
-      best: valid.reduce((a, b) => Math.min(a, b), Infinity),
-      mean: valid.reduce((a, b) => a + b, 0) / valid.length,
-    }
-  }, [solves])
+  const stats = useMemo(() => statistics(solves), [solves])
 
   function penalties(solve: Solve) {
     return <div className="penalties">
@@ -108,6 +89,7 @@ function Timer({ user }: { user: User | null }) {
     <header>
       <strong><span className="mark"><Box size={32} strokeWidth={2.4}/></span>DailyCube</strong>
       <nav>
+        <button disabled={!idle || busy} aria-label="Statistics" onClick={() => open('Statistics')}><BarChart3/><span>Stats</span></button>
         <button disabled={!idle} aria-label="History" onClick={() => open('History')}><History/><span>History</span></button>
         <button disabled={!idle || busy} aria-label={user ? 'Account' : 'Sign in'} onClick={() => open('Account')}>
           <UserRound/><span>{user ? 'Account' : 'Sign in'}</span></button>
@@ -161,9 +143,9 @@ function Timer({ user }: { user: User | null }) {
             <button disabled={!idle || locked} aria-label="New session" onClick={() => open('New session')}><Plus/></button>
           </div>
           <div className="stats">
-            <div>Solves<strong>{solves.length}</strong></div>
-            <div>Best<strong>{Number.isFinite(best) ? format(best) : '—'}</strong></div>
-            <div>Mean<strong>{Number.isFinite(mean) ? format(mean) : '—'}</strong></div>
+            <div>Solves<strong>{stats.completed}</strong></div>
+            <div>Best<strong>{format(stats.best)}</strong></div>
+            <div>Mean<strong>{format(stats.mean)}</strong></div>
           </div>
         </article>
       </div>
@@ -173,6 +155,8 @@ function Timer({ user }: { user: User | null }) {
     <dialog ref={dialog} onClose={() => setPanel(null)}>
       <h2>{panel === 'History' ? 'Solve history' : panel}<button aria-label="Close" onClick={() => dialog.current?.close()}><X/></button></h2>
       {panel === 'Account' && <Account email={user?.email}/>}
+      {panel === 'Statistics' && <Statistics solves={solves} stats={stats}
+        name={sessions.find(s => s.id === current)?.name}/>}
       {(panel === 'Rename session' || panel === 'New session') && <form onSubmit={event => {
         event.preventDefault()
         const name = String(new FormData(event.currentTarget).get('name')).trim()
