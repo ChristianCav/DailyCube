@@ -58,6 +58,7 @@ export function useTimer(enabled: boolean, onStop: (ms: number) => void) {
 
   useEffect(() => {
     function keyDown(event: KeyboardEvent) {
+      if (event.target instanceof HTMLSelectElement) return
       if (event.code !== 'Space' || !enabled || event.altKey || event.ctrlKey || event.metaKey) return
       if (event.target instanceof HTMLButtonElement && event.target.matches(':focus-visible') &&
           !event.target.classList.contains('timer') && start.current === null) return
