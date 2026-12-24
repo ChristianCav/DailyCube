@@ -12,21 +12,8 @@ import { Account } from './Account'
 import type { User } from '@supabase/supabase-js'
 import { Pencil, Plus, UserRound } from 'lucide-react'
 
-function format(ms: number) {
-  const minutes = Math.floor(ms / 60000)
-  const seconds = String(Math.floor(ms / 1000) % 60)
-  const fraction = String(Math.floor(ms / 10) % 100).padStart(2, '0')
-  return (minutes ? minutes + ':' + seconds.padStart(2, '0') : seconds) + '.' + fraction
-}
-
-function adjusted(solve: Solve) {
-  return solve.ms + (solve.penalty === '+2' ? 2000 : 0)
-}
-
-function result(solve: Solve) {
-  if (solve.penalty === 'DNF') return 'DNF'
-  return format(adjusted(solve)) + (solve.penalty === '+2' ? '+' : '')
-}
+import { format, result, statistics } from './statistics'
+import { Statistics, Progress } from './SessionStats'
 
 function App() {
   const [user, setUser] = useState<User | null | undefined>(auth ? undefined : null)
@@ -73,13 +60,7 @@ function Timer({ user }: { user: User | null }) {
   })
   const idle = phase === 'idle'
   const display = idle && last ? result(last) : format(phase === 'running' ? elapsed : 0)
-  const { best, mean } = useMemo(() => {
-    const valid = solves.filter(s => s.penalty !== 'DNF').map(adjusted)
-    return {
-      best: valid.reduce((a, b) => Math.min(a, b), Infinity),
-      mean: valid.reduce((a, b) => a + b, 0) / valid.length,
-    }
-  }, [solves])
+  const stats = useMemo(() => statistics(solves), [solves])
 
   function penalties(solve: Solve) {
     return <div className="penalties">
@@ -160,11 +141,11 @@ function Timer({ user }: { user: User | null }) {
             <button disabled={!idle || locked} aria-label="Rename session" onClick={() => open('Rename session')}><Pencil/></button>
             <button disabled={!idle || locked} aria-label="New session" onClick={() => open('New session')}><Plus/></button>
           </div>
-          <div className="stats">
-            <div>Solves<strong>{solves.length}</strong></div>
-            <div>Best<strong>{Number.isFinite(best) ? format(best) : '—'}</strong></div>
-            <div>Mean<strong>{Number.isFinite(mean) ? format(mean) : '—'}</strong></div>
-          </div>
+          <Statistics solves={solves} stats={stats}/>
+        </article>
+        <article className="chart">
+          {last ? <Progress key={current + ':' + solves.length} solves={solves}/> :
+            <><h2>Solve times</h2><p>Record a solve to see your progress.</p></>}
         </article>
       </div>
       {retry && <div role="alert">Session sync failed. Retry before leaving.<button onClick={retry}>Retry</button></div>}

@@ -48,7 +48,7 @@ svg { width: 18px; height: 18px }
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(24px, 6vh, 80px) 0 6vh;
+  padding: clamp(18px, 4vh, 60px) 0 4vh;
 }
 .scramble { text-align: center }
 .tools { justify-content: center; gap: 4px }
@@ -111,11 +111,12 @@ kbd {
 }
 .mobile, .expanded .panels { display: none }
 .panels {
-  width: min(100%, 760px);
+  width: 100%;
   display: grid;
-  grid-template-columns: 32% 1fr;
-  gap: 18px;
+  grid-template-columns: minmax(212px, 1fr) minmax(300px, 1.5fr) minmax(320px, 2fr);
+  gap: 14px;
 }
+.panels article { padding: 16px 18px }
 article, dialog {
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -132,18 +133,13 @@ article, dialog {
 i { aspect-ratio: 1; border-radius: 2px }
 h2 { margin: 0; font-size: 16px; letter-spacing: -.3px; font-weight: 600 }
 .session { display: flex; flex-direction: column; justify-content: center }
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 14px;
+.summary { padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px }
+.chart { font-variant-numeric: tabular-nums; font-size: 14px }
+.chart p { color: var(--muted); text-align: center; margin: 60px auto }
+@media (max-width: 930px) {
+  .panels { grid-template-columns: 1fr 1.2fr }
+  .preview { grid-column: 1 / -1; order: 1 }
 }
-.stats strong { margin-top: 6px; font-size: 25px; color: white; font-weight: 550 }
-.stats div + div { border-left: 1px solid var(--line); padding-left: 20% }
-.stats div:nth-child(2) strong { color: var(--mint) }
 .penalties { gap: 6px }
 .center .penalties { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%) }
 .penalties button { border: 1px solid var(--line); padding: 7px 12px; font-size: 13px }
@@ -166,12 +162,11 @@ dialog small, dialog p { color: var(--muted); line-height: 1.6 }
   .timer > span { font-size: 26vw }
   .timer .long { font-size: 16vw }
   .panels { grid-template-columns: 1fr; gap: 10px }
-  article { padding: 14px 18px }
-  .preview { background: transparent; border: none; min-height: 102px; padding: 0 }
+  .panels article { padding: 10px 16px }
+  .panels .preview { background: transparent; border: none; min-height: 102px; padding: 0 }
   .cube div { grid-template-columns: repeat(3, 9px) }
-  .stats { margin-top: 12px; padding-top: 12px }
-  .stats strong { font-size: 19px }
-  .stats div + div { padding-left: 12% }
+  .chart p { margin: 24px auto }
+  .timer { padding: 16px 0 58px; gap: 14px }
 }
 @media (max-height: 550px) {
   .timer { min-height: 230px }
@@ -203,9 +198,34 @@ button:disabled:not(.timer) { opacity: .55 }
 [role=alert] { color: #ffa875 }
 [role=status] { color: var(--muted) }
 .workspace > [role=status] { position: fixed; bottom: 8px }
-@media (max-width: 560px) {
+@media (max-width: 650px) {
   nav span { display: none }
   dialog { padding: 16px }
   .row { flex-wrap: wrap }
   .penalties button { padding: 7px 9px }
+}
+.details { font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.details table { width: 100%; border-collapse: collapse; text-align: right }
+.details th, .details td { padding: 7px 0; border-top: 1px solid var(--line) }
+.details th { font-weight: 500; color: var(--muted) }
+.details th:first-child { text-align: left }
+.details td:last-child, .chart output { color: var(--mint) }
+.chart h3 { margin: 0; font-size: 16px }
+.plot { height: clamp(96px, 16vh, 132px); position: relative; margin: 24px 10px 12px 62px }
+.plot svg, .plot input { position: absolute; inset: 0; width: 100%; height: 100% }
+.plot path { stroke: var(--mint); stroke-width: 2; fill: none }
+.plot input { cursor: crosshair; margin: 0; padding: 0; opacity: 0 }
+.plot:has(input:focus-visible) { outline: 1px solid var(--mint); outline-offset: 6px }
+.tick { position: absolute; width: 100%; border-top: 1px dashed #37404a }
+.tick span { position: absolute; right: calc(100% + 9px); transform: translateY(-50%); white-space: nowrap }
+.axis, .tick span { color: var(--muted); font-size: 11px }
+.axis { margin-left: 66px }
+.dot, .miss { position: absolute; transform: translate(-50%, -50%) }
+.dot { background: var(--mint); width: 6px; height: 6px; border-radius: 50% }
+.miss, .dnfs { color: #ffa875 }
+.miss { font-size: 20px; font-weight: 700 }
+.cursor { position: absolute; height: 100%; border-left: 1px solid #ffffff75 }
+@media (max-width: 370px) {
+  nav button { padding: 6px }
+  header strong { font-size: 16px }
 }
