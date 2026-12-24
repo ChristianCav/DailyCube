@@ -13,7 +13,7 @@ import type { User } from '@supabase/supabase-js'
 import { Pencil, Plus, UserRound } from 'lucide-react'
 
 import { format, result, statistics } from './statistics'
-import { Statistics } from './SessionStats'
+import { Statistics, Progress } from './SessionStats'
 
 function App() {
   const [user, setUser] = useState<User | null | undefined>(auth ? undefined : null)
@@ -32,7 +32,7 @@ function Timer({ user }: { user: User | null }) {
   const [error, setError] = useState(false)
   const [copied, setCopied] = useState(false)
   const [expanded, setExpanded] = useState(false)
-  const [panel, setPanel] = useState<'Statistics' | 'History' | 'Account' | 'New session' | 'Rename session' | null>(null)
+  const [panel, setPanel] = useState<'History' | 'Account' | 'New session' | 'Rename session' | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   function open(name: NonNullable<typeof panel>) {
     setPanel(name)
@@ -89,7 +89,6 @@ function Timer({ user }: { user: User | null }) {
     <header>
       <strong><span className="mark"><Box size={32} strokeWidth={2.4}/></span>DailyCube</strong>
       <nav>
-        <button disabled={!idle || busy} aria-label="Statistics" onClick={() => open('Statistics')}><BarChart3/><span>Stats</span></button>
         <button disabled={!idle} aria-label="History" onClick={() => open('History')}><History/><span>History</span></button>
         <button disabled={!idle || busy} aria-label={user ? 'Account' : 'Sign in'} onClick={() => open('Account')}>
           <UserRound/><span>{user ? 'Account' : 'Sign in'}</span></button>
@@ -142,11 +141,11 @@ function Timer({ user }: { user: User | null }) {
             <button disabled={!idle || locked} aria-label="Rename session" onClick={() => open('Rename session')}><Pencil/></button>
             <button disabled={!idle || locked} aria-label="New session" onClick={() => open('New session')}><Plus/></button>
           </div>
-          <div className="stats">
-            <div>Solves<strong>{stats.completed}</strong></div>
-            <div>Best<strong>{format(stats.best)}</strong></div>
-            <div>Mean<strong>{format(stats.mean)}</strong></div>
-          </div>
+          <Statistics solves={solves} stats={stats}/>
+        </article>
+        <article className="chart">
+          {last ? <Progress key={current + ':' + solves.length} solves={solves}/> :
+            <><h2>Solve times</h2><p>Record a solve to see your progress.</p></>}
         </article>
       </div>
       {retry && <div role="alert">Session sync failed. Retry before leaving.<button onClick={retry}>Retry</button></div>}
@@ -155,8 +154,6 @@ function Timer({ user }: { user: User | null }) {
     <dialog ref={dialog} onClose={() => setPanel(null)}>
       <h2>{panel === 'History' ? 'Solve history' : panel}<button aria-label="Close" onClick={() => dialog.current?.close()}><X/></button></h2>
       {panel === 'Account' && <Account email={user?.email}/>}
-      {panel === 'Statistics' && <Statistics solves={solves} stats={stats}
-        name={sessions.find(s => s.id === current)?.name}/>}
       {(panel === 'Rename session' || panel === 'New session') && <form onSubmit={event => {
         event.preventDefault()
         const name = String(new FormData(event.currentTarget).get('name')).trim()

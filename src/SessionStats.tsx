@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import type { Solve } from './sessions'
 import { averageLabel, format, result, resultTime, type statistics } from './statistics'
 
-function Progress({ solves }: { solves: Solve[] }) {
+export const Progress = memo(function Progress({ solves }: { solves: Solve[] }) {
   const [selected, setSelected] = useState(solves.length - 1)
   const { path, points, ticks } = useMemo(() => {
     const times = solves.map(resultTime).reverse()
@@ -49,15 +49,12 @@ function Progress({ solves }: { solves: Solve[] }) {
     </div>
     <div className="row axis"><span>#1</span>{solves.length > 1 && <span>#{solves.length}</span>}</div>
   </section>
-}
+})
 
-export function Statistics({ solves, stats, name }: {
-  solves: Solve[], stats: ReturnType<typeof statistics>, name?: string
+export function Statistics({ solves, stats }: {
+  solves: Solve[], stats: ReturnType<typeof statistics>
 }) {
   return <div className="details">
-    <p>{name} · {stats.completed} of {solves.length} completed
-      {stats.completed < solves.length && <span className="dnfs"> × {solves.length - stats.completed} DNF</span>}
-    </p>
     <table>
       <thead><tr><th>Result</th><th>Current</th><th>Best</th></tr></thead>
       <tbody>
@@ -66,7 +63,10 @@ export function Statistics({ solves, stats, name }: {
         <tr><th>Ao12</th><td>{averageLabel(stats.ao12.current)}</td><td>{averageLabel(stats.ao12.best)}</td></tr>
       </tbody>
     </table>
-    {solves.length ? <Progress solves={solves}/> : <p>Record a solve to see your progress.</p>}
-    <small>Each average drops the fastest and slowest result. One DNF counts as the slowest. Two or more make the average DNF.</small>
+    <div className="row summary">
+      <span>{stats.completed} solved</span>
+      {stats.completed < solves.length && <span className="dnfs">{solves.length - stats.completed} DNF</span>}
+      <span>Mean {format(stats.mean)}</span>
+    </div>
   </div>
 }
