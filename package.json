@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "tsx server.ts --dev",
     "build": "tsc --noEmit && vite build",
-    "preview": "tsx server.ts"
+    "preview": "tsx server.ts",
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",
